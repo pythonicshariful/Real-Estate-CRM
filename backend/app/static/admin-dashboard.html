@@ -7,7 +7,7 @@
   <meta name="description" content="Main Admin dashboard showing all Lead Owner performance, leads, and activity.">
   <link rel="stylesheet" href="/assets/css/tailwind.css">
   <link rel="stylesheet" href="/assets/css/main.css?v=2">
-  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/theme.css?v=1">
   <script src="/assets/vendor/chart.umd.min.js" defer></script>
   <script src="/assets/js/theme.js"></script>
 </head>
@@ -134,7 +134,7 @@
 
   <div id="toast-container"></div>
 
-  <script src="/assets/js/sidebar.js"></script>
+  <script src="/assets/js/sidebar.js?v=1"></script>
   <script type="module" src="/assets/js/app.js"></script>
   <script>
     const token = () => localStorage.getItem('crm_token');
@@ -386,7 +386,7 @@
             <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/40 hover:bg-slate-900/70 transition-colors">
               ${a.avatar_url 
                 ? `<img src="${a.avatar_url}" class="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-0.5">`
-                : `<div class="w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold flex-shrink-0 mt-0.5" style="background: ${a.owner_color}">
+                : `<div class="w-6 h-6 rounded-full flex items-center justify-center activity-avatar tinted-text text-[9px] font-bold flex-shrink-0 mt-0.5" style="--tint-color:${a.owner_color || '#6366f1'}">
                     ${a.logged_by.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()}
                    </div>`
               }

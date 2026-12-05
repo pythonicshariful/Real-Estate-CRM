@@ -519,8 +519,8 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="flex items-center gap-4">
                   ${IS_ADMIN ? `<input type="checkbox" class="lead-checkbox w-4 h-4 rounded bg-slate-800 border-slate-700 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-slate-900 cursor-pointer" value="${lead.id}" onclick="event.stopPropagation()">` : ''}
-                  <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm shrink-0"
-                       style="background:${ownerColor}1f;border:2px solid ${ownerColor}66;color:${ownerColor}">
+                  <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm shrink-0 tinted-text"
+                       style="--tint-color:${ownerColor};background:${ownerColor}1f;border:2px solid ${ownerColor}66">
                     ${initials}
                   </div>
                   <div class="min-w-0 flex-1">
@@ -530,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <svg class="w-4 h-4 ${lead.is_starred ? 'text-yellow-400 fill-current' : 'text-slate-500'}" viewBox="0 0 24 24" stroke="currentColor" fill="none"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
                         </button>
                         <span class="badge ${getBadgeClass(lead.pipeline_stage)}">${lead.pipeline_stage || 'NEW'}</span>
-                        <button title="${tempTitle()}" class="temp-btn badge hover:opacity-80 transition-opacity" style="background: ${tempColor(lead.lead_temperature)}22; color: ${tempColor(lead.lead_temperature)}; border-color: ${tempColor(lead.lead_temperature)}55" data-id="${lead.id}" data-temp="${lead.lead_temperature}">
+                        <button title="${tempTitle()}" class="temp-btn badge tinted-text hover:opacity-80 transition-opacity" style="--tint-color:${tempColor(lead.lead_temperature)};background: ${tempColor(lead.lead_temperature)}22; border-color: ${tempColor(lead.lead_temperature)}55" data-id="${lead.id}" data-temp="${lead.lead_temperature}">
                             ${tempLabel(lead.lead_temperature)}
                         </button>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${prioClass}">${prio}</span>
@@ -566,7 +566,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 sm:items-center flex-wrap">
                   ${lead.assigned_to_name ? `
-                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold" style="background: ${ownerColor}22; color: ${ownerColor}; border: 1px solid ${ownerColor}44">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold tinted-text" style="--tint-color:${ownerColor};background: ${ownerColor}22; border: 1px solid ${ownerColor}44">
                       <span class="w-2 h-2 rounded-full" style="background: ${ownerColor}"></span>
                       ${esc(lead.assigned_to_name)}
                     </div>

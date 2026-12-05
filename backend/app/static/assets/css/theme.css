@@ -82,7 +82,10 @@
 
   --color-text:          #0B3B38;
   --color-text-secondary:#475569;
-  --color-text-muted:    #64748B;
+  /* Darkened from #64748B (4.2:1 on the #E8F4F3 tint used by table /
+     calendar headers and settings tabs) so muted text clears 4.5:1
+     on every light surface it sits on. */
+  --color-text-muted:    #5B6B7C;
 
   --color-border:        #CDEAE6;
   --color-border-strong: #99F6E4;
@@ -266,7 +269,7 @@ h1, h2, .font-display {
 [data-theme="light"] [class*="bg-slate-900"],
 [data-theme="light"] [class*="bg-slate-950"] { background-color: var(--color-surface) !important; }
 [data-theme="light"] [class*="bg-slate-800"] { background-color: var(--color-surface-2) !important; }
-[data-theme="light"] [class*="bg-slate-700"] { background-color: #DCEBEA !important; }
+[data-theme="light"] [class*="bg-slate-700"] { background-color: var(--color-surface-2) !important; }
 
 /* Borders */
 [data-theme="light"] [class*="border-slate-800"],
@@ -330,6 +333,102 @@ h1, h2, .font-display {
 
 /* Softer ambient glows in light mode */
 [data-theme="light"] [class*="radial-gradient"] { opacity: .25; }
+
+/* --- Light-mode accent text remap ---------------------------------------
+   Bright -300/-400/-500 accent utilities are unreadable on white / pale
+   surfaces (1.2–3:1). Darken them to their -700 counterparts. Light mode
+   only; dark mode is untouched. */
+[data-theme="light"] [class*="text-indigo-300"],
+[data-theme="light"] [class*="text-indigo-400"],
+[data-theme="light"] [class*="text-indigo-500"],
+[data-theme="light"] [class*="text-indigo-600"] { color: #4338CA !important; }
+[data-theme="light"] [class*="text-emerald-300"],
+[data-theme="light"] [class*="text-emerald-400"] { color: #065F46 !important; }
+[data-theme="light"] [class*="text-rose-300"],
+[data-theme="light"] [class*="text-rose-400"],
+[data-theme="light"] [class*="text-rose-500"] { color: #BE123C !important; }
+[data-theme="light"] [class*="text-amber-300"],
+[data-theme="light"] [class*="text-amber-400"],
+[data-theme="light"] [class*="text-amber-500"] { color: #B45309 !important; }
+[data-theme="light"] [class*="text-teal-300"],
+[data-theme="light"] [class*="text-teal-400"],
+[data-theme="light"] [class*="text-teal-500"] { color: #0F766E !important; }
+[data-theme="light"] [class*="text-cyan-300"],
+[data-theme="light"] [class*="text-cyan-400"] { color: #0E7490 !important; }
+[data-theme="light"] [class*="text-sky-400"] { color: #0369A1 !important; }
+[data-theme="light"] [class*="text-blue-400"] { color: #1D4ED8 !important; }
+[data-theme="light"] [class*="text-violet-400"] { color: #6D28D9 !important; }
+[data-theme="light"] [class*="text-purple-300"],
+[data-theme="light"] [class*="text-purple-400"] { color: #7E22CE !important; }
+[data-theme="light"] [class*="text-red-400"] { color: #B91C1C !important; }
+[data-theme="light"] [class*="text-pink-400"] { color: #BE185D !important; }
+[data-theme="light"] [class*="text-fuchsia-400"] { color: #A21CAF !important; }
+[data-theme="light"] [class*="text-lime-400"] { color: #4D7C0F !important; }
+[data-theme="light"] [class*="text-yellow-400"] { color: #A16207 !important; }
+
+/* Gradient buttons: white text on the light-mode gradient fails because the
+   teal-500 mid-stop is too light, and a gradient can never be measured
+   against a single background. In light mode use a solid dark teal
+   (white on #0F766E is 5.5:1). Dark mode keeps the gradient. */
+[data-theme="light"] { --gradient-hero: #0F766E; }
+
+/* Per-owner / per-status tinted text. Elements set --tint-color inline
+   (the raw accent colour) and carry .tinted-text; dark mode shows the raw
+   colour, light mode darkens it 55% toward black so it reads on pale
+   tints while the pale tint background is kept. */
+.tinted-text { color: var(--tint-color, inherit); }
+[data-theme="light"] .tinted-text { color: color-mix(in srgb, var(--tint-color, #64748B) 55%, black) !important; }
+
+/* Owner chips (events legend + detail badge) already carry --chip-color */
+[data-theme="light"] .owner-chip { color: color-mix(in srgb, var(--chip-color, #14B8A6) 55%, black) !important; }
+
+/* Activity-feed avatars: solid owner colour + white initials in dark mode;
+   pale tint + darkened initials in light mode. */
+.activity-avatar { background: var(--tint-color, #6366F1); color: #fff; }
+[data-theme="light"] .activity-avatar { background: color-mix(in srgb, var(--tint-color, #6366F1) 14%, white) !important; }
+
+/* Sidebar: active nav label + role label (colours come from JS vars) */
+.sidebar-nav-active { color: #fff !important; }
+[data-theme="light"] .sidebar-nav-active { color: #3730A3 !important; }
+.sidebar-role-label { color: var(--role-color, #6366F1); }
+[data-theme="light"] .sidebar-role-label { color: color-mix(in srgb, var(--role-color, #6366F1) 62%, black) !important; }
+
+/* White on rose-500 is 3.7:1; rose-600 passes (sidebar ticket badge and
+   the header notification badge share this treatment). */
+[data-theme="light"] #sidebar-badge-tickets,
+[data-theme="light"] #crm-notif-badge { background-color: #E11D48 !important; }
+
+/* Facebook brand-blue button keeps its white label (the generic
+   .text-white remap must not darken it onto #1877F2). White on the exact
+   brand blue is 4.2:1, so in light mode only the blue is nudged one step
+   darker (#1770E0, 4.7:1); dark mode keeps the exact brand colour. */
+[data-theme="light"] #fb-connect-btn,
+[data-theme="light"] #fb-connect-btn * { color: #fff !important; }
+[data-theme="light"] #fb-connect-btn { background-color: #1770E0 !important; }
+
+/* Simulate-lead button: white on emerald-600 is 3.8:1; emerald-700 passes */
+[data-theme="light"] #sim-btn { background-color: #047857 !important; }
+[data-theme="light"] #sim-btn:hover { background-color: #065F46 !important; }
+
+/* FullCalendar other-month day numbers: drop the wash-out in light mode
+   (it took muted text to 1.2:1). FullCalendar dims both the number (0.5)
+   AND its .fc-daygrid-day-top wrapper (0.3), so both must be reset; a
+   solid slate-400 still reads as "other month" next to the darker
+   current-month numbers. */
+[data-theme="light"] .fc .fc-day-other .fc-daygrid-day-number { opacity: 1; color: #64748B !important; }
+[data-theme="light"] .fc .fc-day-other .fc-daygrid-day-top { opacity: 1 !important; }
+
+/* Past lead-events are dimmed to 60% in dark mode; in light mode that
+   washes every line below threshold, so show them at full opacity
+   (the "Past" badge still marks them). */
+[data-theme="light"] .lead-event-item.opacity-60 { opacity: 1 !important; }
+
+/* Hover states that turn text white must stay dark on pale hover fills */
+[data-theme="light"] [class*="hover:text-white"]:hover { color: var(--color-text) !important; }
+
+/* All placeholders: muted or darker, so they clear 4.5:1 on white */
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder { color: var(--color-text-muted) !important; }
 
 /* --------------------------------------------------------------------------
    7. UTILITIES
@@ -547,8 +646,8 @@ h1, h2, .font-display {
 [data-theme="light"] .toast-error   { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 [data-theme="light"] .toast-info    { background: #E0E7FF; border-color: #A5B4FC; color: #3730A3; }
 
-/* placeholders */
-[data-theme="light"] .input-glass::placeholder { color: #94A3B8 !important; }
+/* placeholders: covered by the §6 blanket rule (muted, 5.5:1 on white) —
+   the old #94A3B8 override here was 2.6:1 and is removed. */
 
 /* Section headings that use text-white/x opacity utilities */
 [data-theme="light"] [class*="text-white/"] { color: var(--color-text-secondary) !important; }

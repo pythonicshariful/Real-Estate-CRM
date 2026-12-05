@@ -6,7 +6,7 @@
   <title>Settings — Southeast CRM v2.0</title>
   <link rel="stylesheet" href="/assets/css/tailwind.css">
   <link rel="stylesheet" href="/assets/css/main.css?v=2">
-  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/theme.css?v=1">
   <style>
     .tab-btn.active {
       background: rgba(99, 102, 241, 0.15);
@@ -640,7 +640,7 @@
                     <div class="flex items-center gap-3">
                       <input type="color" id="label-color" value="#6366f1" class="w-10 h-10 rounded-xl bg-transparent border-0 cursor-pointer">
                       <input type="text" id="label-color-hex" value="#6366f1" class="w-28 input-glass px-3 py-2 rounded-xl text-xs font-mono uppercase text-slate-200" placeholder="#6366F1">
-                      <div id="label-preview-badge" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="background: rgba(99, 102, 241, 0.15); color: #6366f1; border-color: rgba(99, 102, 241, 0.3);">
+                      <div id="label-preview-badge" class="px-3 py-1.5 rounded-lg text-xs font-semibold border tinted-text" style="--tint-color:#6366f1;background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.3);">
                         Preview
                       </div>
                     </div>
@@ -749,7 +749,7 @@
   </main>
 
   <div id="toast-container"></div>
-  <script src="/assets/js/sidebar.js"></script>
+  <script src="/assets/js/sidebar.js?v=1"></script>
   <script type="module" src="/assets/js/app.js"></script>
   <script>
     const token = () => localStorage.getItem('crm_token');
@@ -1438,7 +1438,7 @@
       const color = document.getElementById('label-color').value;
       document.getElementById('label-color-hex').value = color.toUpperCase();
       const badge = document.getElementById('label-preview-badge');
-      badge.style.color = color;
+      badge.style.setProperty('--tint-color', color);
       badge.style.background = `${color}26`;
       badge.style.borderColor = `${color}55`;
     };

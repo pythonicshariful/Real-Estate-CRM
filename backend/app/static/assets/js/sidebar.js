@@ -180,7 +180,7 @@
           </div>
           <div>
             <div id="sidebar-company-name" class="font-bold text-sm tracking-tight text-white">Southeast CRM</div>
-            <div class="text-xs" style="color: ${accentColor}">${roleLabel}</div>
+            <div class="text-xs sidebar-role-label" style="--role-color:${accentColor}">${roleLabel}</div>
           </div>
         </div>
 
@@ -195,9 +195,12 @@
       `;
       for (const item of group.items) {
         const isActive = CURRENT === item.href || CURRENT === item.href.replace('.html', '');
-        const activeStyle = isActive ? `style="background: ${accentColor}22; border-color: ${accentColor}55; color: white;"` : '';
+        // NB: no inline text colour here — .sidebar-nav-active in theme.css
+        // is white in dark mode and dark indigo in light mode (inline white
+        // on the pale light-mode tint was 1.2:1 and CSS cannot override it).
+        const activeStyle = isActive ? `style="background: ${accentColor}22; border-color: ${accentColor}55;"` : '';
         const activeClass = isActive
-          ? 'border border-transparent'
+          ? 'border border-transparent sidebar-nav-active'
           : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent';
 
         const badgeId = `sidebar-badge-${item.label.toLowerCase()}`;
