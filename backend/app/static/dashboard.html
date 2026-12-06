@@ -350,23 +350,33 @@
         PROPOSAL:'Proposal', NEGOTIATION:'Negotiation', SOLD:'Closed', CLOSED_LOST:'Lost', INVALID:'Invalid',
       };
 
+      // Temperature ("Level") colours/labels — mirrors the options in
+      // leads.js (COLD #3b82f6, WARM #f59e0b, HOT #f43f5e); this page does
+      // not load leads.js, so the same three are repeated here.
+      const TEMP_COLOR = { COLD: '#3b82f6', WARM: '#f59e0b', HOT: '#f43f5e' };
+      const TEMP_LABEL = { COLD: 'Cold', WARM: 'Warm', HOT: 'Hot' };
+
       const latest = items.slice(0, 6);
       wrap.innerHTML = `
         <div class="overflow-x-auto w-full">
 <table class="crm-table">
-          <thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Stage</th></tr></thead>
+          <thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Stage</th><th>Level</th></tr></thead>
           <tbody>
             ${latest.map(l => {
               const name  = (l.contact && l.contact.full_name) || l.contact_name || '—';
               const phone = (l.contact && l.contact.phone)     || l.contact_phone || '—';
               const src   = l.lead_source || (l.contact && l.contact.source) || '—';
               const stage = l.pipeline_stage || '';
+              const temp = (l.lead_temperature || 'COLD').toUpperCase();
+              const tempColor = TEMP_COLOR[temp] || '#64748b';
+              const tempLabel = TEMP_LABEL[temp] || temp;
               return `
               <tr onclick="window.location.href='/leads.html'" class="cursor-pointer">
                 <td class="font-medium text-white">${name}</td>
                 <td>${phone}</td>
                 <td>${src}</td>
                 <td><span class="badge ${STAGE_BADGE[stage] || ''}">${STAGE_LABEL[stage] || stage}</span></td>
+                <td><span class="badge tinted-text" style="--tint-color:${tempColor};background:${tempColor}22;border:1px solid ${tempColor}55">${tempLabel}</span></td>
               </tr>`;
             }).join('')}
           </tbody>

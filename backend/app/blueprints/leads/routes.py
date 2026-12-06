@@ -444,6 +444,11 @@ def get_lead_profile(id):
         "specific_objection": o.specific_objection,
         "resolved": o.resolved,
     } for o in objections]
+    # Notes for this lead — lead-details.html renders its Notes section
+    # from profile["notes"]; without this it always showed "No notes
+    # recorded yet." even when notes existed (they were only added to
+    # the timeline, as NOTE items carrying `content`).
+    profile["notes"] = [n.to_dict() for n in notes]
     profile["reservation"] = {
         "unit_reference": reservations.unit_reference,
         "booking_amount": str(reservations.booking_amount),

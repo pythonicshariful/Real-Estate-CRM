@@ -220,6 +220,10 @@
       </div>
     </div>
     <div class="flex-1 overflow-y-auto p-5">
+      <h4 class="text-sm font-bold text-white mb-3">Leads (<span id="profile-leads-count">0</span>)</h4>
+      <div id="profile-leads" class="space-y-2 mb-6">
+        <!-- This owner's leads injected here -->
+      </div>
       <h4 class="text-sm font-bold text-white mb-4">Activity Timeline</h4>
       <div id="profile-timeline" class="space-y-4">
         <!-- Timeline items injected here -->
@@ -495,6 +499,65 @@
       });
     };
 
+    // This owner's leads — fetched from GET /api/leads/?owner_id=<id>,
+    // which the backend already scopes to that owner for admins.
+    // Loaded independently of the timeline below, so a failure here
+    // never hides the owner's activities.
+    async function loadOwnerLeads(ownerId) {
+      const leadsContainer = document.getElementById('profile-leads');
+      const leadsCountEl = document.getElementById('profile-leads-count');
+      if (!leadsContainer) return;
+      leadsContainer.innerHTML = '<div class="text-sm text-slate-500">Loading leads...</div>';
+      try {
+        const ownerLeads = await fetchAPI(`/api/leads/?owner_id=${ownerId}`);
+        const leads = Array.isArray(ownerLeads) ? ownerLeads : [];
+        if (leadsCountEl) leadsCountEl.textContent = leads.length;
+        if (leads.length === 0) {
+          leadsContainer.innerHTML = '<div class="text-sm text-slate-500">No leads assigned yet.</div>';
+          return;
+        }
+        leadsContainer.innerHTML = '';
+        leads.forEach(lead => {
+          const name = (lead.contact && lead.contact.full_name) || ('Lead #' + lead.id);
+          const row = document.createElement('a');
+          row.href = '/lead-details.html?id=' + lead.id;
+          row.className = 'block bg-slate-900/60 border border-slate-800 rounded-xl p-3 hover:border-indigo-500/50 transition-colors';
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'text-sm font-semibold text-white truncate';
+          nameEl.textContent = name;
+          top.appendChild(nameEl);
+          const stageEl = document.createElement('span');
+          stageEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shrink-0';
+          stageEl.textContent = lead.pipeline_stage || 'NEW';
+          top.appendChild(stageEl);
+          // Temperature ("Level") badge — same colours/labels as the leads
+          // page (COLD #3b82f6, WARM #f59e0b, HOT #f43f5e), so the level is
+          // visible in the list without opening the lead.
+          const tempBadge = document.createElement('span');
+          const temp = (lead.lead_temperature || 'COLD').toUpperCase();
+          const tempColor = { COLD: '#3b82f6', WARM: '#f59e0b', HOT: '#f43f5e' }[temp] || '#64748b';
+          const tempLabel = { COLD: 'Cold', WARM: 'Warm', HOT: 'Hot' }[temp] || temp;
+          tempBadge.className = 'badge tinted-text shrink-0';
+          tempBadge.style.cssText = '--tint-color:' + tempColor + ';background:' + tempColor + '22;border:1px solid ' + tempColor + '55';
+          tempBadge.textContent = tempLabel;
+          top.appendChild(tempBadge);
+          row.appendChild(top);
+          const meta = document.createElement('div');
+          meta.className = 'text-[11px] text-slate-400 mt-1';
+          const bits = [];
+          if (lead.created_at) bits.push(formatDate(lead.created_at));
+          meta.textContent = bits.join(' • ');
+          row.appendChild(meta);
+          leadsContainer.appendChild(row);
+        });
+      } catch (err) {
+        leadsContainer.innerHTML = '<div class="text-sm text-slate-500">Could not load leads.</div>';
+        if (leadsCountEl) leadsCountEl.textContent = '0';
+      }
+    }
+
     async function viewProfile(ownerId) {
       drawer.classList.remove('hidden');
       requestAnimationFrame(() => {
@@ -503,6 +566,7 @@
       });
       const timelineContainer = document.getElementById('profile-timeline');
       timelineContainer.innerHTML = '<div class="text-sm text-slate-500 ml-4">Loading timeline...</div>';
+      loadOwnerLeads(ownerId);
       try {
         const data = await fetchAPI(`/api/team/lead-owners/${ownerId}/activities`);
         document.getElementById('profile-name').textContent = data.full_name;

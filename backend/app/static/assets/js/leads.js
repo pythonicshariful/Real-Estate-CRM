@@ -261,9 +261,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         currentPage = 1;
         renderPaginatedLeads();
+        // KPIs follow the filter: when an owner (or any other filter) is
+        // applied, Total / New Today / SLA Overdue / Closed Won show that
+        // filtered set's numbers, not the global ones. Clearing the filter
+        // restores the global numbers (filteredLeadsData === all leads).
+        updateKPIs(filteredLeadsData);
     }
 
-    function updateKPIs() {
+    // Counts the given list (default: all loaded leads, i.e. the global
+    // numbers on first load). Callers pass filteredLeadsData so the KPIs
+    // track whatever the list currently shows.
+    function updateKPIs(leads = allLeadsData) {
         // "Today" in Bangladesh time, not UTC (UTC date flips 6h early)
         const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
         
@@ -271,19 +279,22 @@ document.addEventListener('DOMContentLoaded', () => {
         let slaOverdue = 0;
         let closedWon = 0;
 
-        allLeadsData.forEach(lead => {
+        leads.forEach(lead => {
             if (lead.is_overdue) slaOverdue++;
             if (lead.pipeline_stage === 'WON') closedWon++;
             
             if (lead.created_at) {
-                const leadDateStr = lead.created_at.split('T')[0];
+                // Dhaka calendar date, not the UTC date embedded in the
+                // stored timestamp — a lead created 01:03 Dhaka is 19:03
+                // UTC the previous day and must still count as New Today.
+                const leadDateStr = dhakaDateStr(lead.created_at);
                 if (leadDateStr === todayStr && lead.pipeline_stage === 'NEW') {
                     newLeadsToday++;
                 }
             }
         });
 
-        const totalLeads = allLeadsData.length;
+        const totalLeads = leads.length;
 
         // Update DOM
         const elNewLeads = document.getElementById('kpi-new-leads');
@@ -1637,6 +1648,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const ownerParam = urlParams.get('owner');
                 if (ownerParam && select) {
                     select.value = ownerParam;
+                    // The options only exist now, so the earlier value
+                    // assignment in loadLeads() silently failed (no matching
+                    // option yet) and the list rendered unfiltered. Apply
+                    // the filter now that the matching option exists —
+                    // 'none' included, since that option was added in this
+                    // same block above.
+                    applyFilters();
                 }
             })
             .catch(err => console.error("Failed to load members for filter/bulk assign", err));
