@@ -8,6 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentLeadId = null;
     let currentLeadData = null;
+    // Drawer history: opening the drawer pushes a history entry (?lead_id=<id>)
+    // so the browser Back button closes the drawer and stays on the leads list
+    // instead of leaving the page (e.g. back to the dashboard).
+    let drawerHistoryPushed = false;
     let allLeadsData = [];
     let filteredLeadsData = [];
     let currentPage = 1;
@@ -632,6 +636,18 @@ document.addEventListener('DOMContentLoaded', () => {
             drawerContent.classList.remove('translate-x-full');
         });
 
+        // Push a history entry so browser Back closes the drawer instead of
+        // leaving the leads page. Skip when a drawer state is already on the
+        // stack, or the URL already carries this ?lead_id= (deep-link load).
+        if (!drawerHistoryPushed) {
+            const u = new URL(window.location.href);
+            if (u.searchParams.get('lead_id') !== String(id)) {
+                u.searchParams.set('lead_id', String(id));
+                history.pushState({ crmDrawerLead: id }, '', u);
+                drawerHistoryPushed = true;
+            }
+        }
+
         // Set Loading state
         document.getElementById('drawer-lead-name').textContent = "Loading Profile...";
         document.getElementById('drawer-timeline').innerHTML = '<div class="text-sm text-slate-500 ml-4">Loading timeline...</div>';
@@ -655,16 +671,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const closeDrawer = () => {
+    const closeDrawer = (fromPopState = false) => {
         drawer.classList.add('opacity-0');
         drawerContent.classList.add('translate-x-full');
         setTimeout(() => {
             drawer.classList.add('hidden');
             currentLeadId = null;
         }, 300);
+        // Pop the history entry this drawer pushed, so a later browser Back
+        // leaves the page instead of re-closing an already-closed drawer.
+        // (When this close itself comes from a popstate, the stack already moved.
+        // Strict === true: a click Event passed as first arg must NOT count.)
+        if (drawerHistoryPushed && fromPopState !== true) {
+            drawerHistoryPushed = false;
+            history.back();
+        }
     };
 
-    if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+    // Browser Back/Forward with the drawer open: Back closes the drawer and
+    // stays on the leads list; Forward to a drawer state reopens that lead.
+    window.addEventListener('popstate', (event) => {
+        const stateLead = event.state && event.state.crmDrawerLead;
+        if (stateLead) {
+            drawerHistoryPushed = true;
+            openDrawer(stateLead);
+        } else if (!drawer.classList.contains('hidden')) {
+            drawerHistoryPushed = false;
+            closeDrawer(true);
+        }
+    });
+
+    if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', () => closeDrawer());
     
     // Clicking outside drawer content closes it
     if (drawer) {
