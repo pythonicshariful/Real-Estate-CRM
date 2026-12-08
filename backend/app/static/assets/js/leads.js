@@ -520,12 +520,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 leadAgeText = diffDays > 0 ? `${diffDays}d ${diffHrs % 24}h` : `${diffHrs}h`;
             }
 
-            // Priority badge (M-04)
-            const prio = (lead.priority || 'MEDIUM').toUpperCase();
+            // Last-activity badge: shows the label saved by the most recent
+            // Log Call / disposition (lead.activity_label, set by log_call);
+            // falls back to the stored priority (MEDIUM/HIGH/...) when no
+            // call was logged for this lead yet.
+            const lastLabel = (lead.activity_label || '').trim();
+            const badgeText = lastLabel || (lead.priority || 'MEDIUM').toUpperCase();
             let prioClass = 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
-            if (prio === 'URGENT') prioClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-            else if (prio === 'HIGH') prioClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-            else if (prio === 'LOW') prioClass = 'bg-slate-800 text-slate-400 border-slate-700';
+            if (!lastLabel) {
+                if (badgeText === 'URGENT') prioClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                else if (badgeText === 'HIGH') prioClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                else if (badgeText === 'LOW') prioClass = 'bg-slate-800 text-slate-400 border-slate-700';
+            }
 
             const card = document.createElement('div');
             card.className = 'chart-card hover:bg-white/[0.03] cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 transition-colors';
@@ -548,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button title="${tempTitle()}" class="temp-btn badge tinted-text hover:opacity-80 transition-opacity" style="--tint-color:${tempColor(lead.lead_temperature)};background: ${tempColor(lead.lead_temperature)}22; border-color: ${tempColor(lead.lead_temperature)}55" data-id="${lead.id}" data-temp="${lead.lead_temperature}">
                             ${tempLabel(lead.lead_temperature)}
                         </button>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${prioClass}">${prio}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${prioClass}" title="${lastLabel ? 'Last activity' : 'Priority'}">${esc(badgeText)}</span>
                         ${lead.is_overdue ? '<span class="badge badge-overdue">SLA Overdue</span>' : ''}
                         ${leadAgeText ? `<span class="text-[10px] text-slate-500 font-mono bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800" title="Lead Age">${leadAgeText}</span>` : ''}
                     </div>
